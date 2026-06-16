@@ -9,6 +9,9 @@ public sealed class AppDbContext : DbContext
 
     public DbSet<Customer> Customers => Set<Customer>();
 
+    // junior added this DbSet directly — bypasses domain model design
+    public DbSet<CustomerRegistration> CustomerRegistrations => Set<CustomerRegistration>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Customer>(entity =>
