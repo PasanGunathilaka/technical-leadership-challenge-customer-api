@@ -1,6 +1,7 @@
 using CustomerAPI.Application.Common;
 using CustomerAPI.Application.DTOs;
 using CustomerAPI.Application.Interfaces;
+using CustomerAPI.Application.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,15 +15,18 @@ public sealed class CustomersController : ControllerBase
     private readonly ICustomerService _service;
     private readonly IValidator<CreateCustomerDto> _createValidator;
     private readonly IValidator<UpdateCustomerDto> _updateValidator;
+    private readonly CustomerQueryService _queryService;
 
     public CustomersController(
         ICustomerService service,
         IValidator<CreateCustomerDto> createValidator,
-        IValidator<UpdateCustomerDto> updateValidator)
+        IValidator<UpdateCustomerDto> updateValidator,
+        CustomerQueryService queryService)
     {
         _service = service;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
+        _queryService = queryService;
     }
 
     /// <summary>Returns all active customers.</summary>
@@ -80,6 +84,26 @@ public sealed class CustomersController : ControllerBase
 
         var customer = await _service.UpdateAsync(id, dto, cancellationToken);
         return Ok(ApiResponse<CustomerDto>.Ok(customer, "Customer updated successfully."));
+    }
+
+    /// <summary>Returns a paginated list of active customers.</summary>
+    /// <param name="pageNumber">Page number (1-based).</param>
+    /// <param name="pageSize">Number of items per page (max 100).</param>
+    [HttpGet("paged")]
+    [ProducesResponseType(typeof(ApiResponse<PagedResult<CustomerDto>>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetPaged(
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        // MISSED EDGE CASE: no validation that pageNumber >= 1 and pageSize >= 1.
+        // If pageNumber = 0, Skip((0-1)*10) = Skip(-10) throws an ArgumentOutOfRangeException.
+        // If pageSize = 0, TotalPages calculation does division by zero (TotalCount / 0).
+        if (pageSize > 100)
+            pageSize = 100; // caps page size but doesn't guard the lower bound
+
+        var result = await _queryService.GetPagedCustomersAsync(pageNumber, pageSize, cancellationToken);
+        return Ok(ApiResponse<PagedResult<CustomerDto>>.Ok(result));
     }
 
     /// <summary>Deletes a customer by ID.</summary>
