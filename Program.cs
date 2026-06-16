@@ -22,6 +22,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // ── Application Services ──────────────────────────────────────────────────
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<CustomerQueryService>(); // registered as concrete type — should be behind an interface
 
 // ── Validators ────────────────────────────────────────────────────────────
 builder.Services.AddScoped<IValidator<CreateCustomerDto>, CreateCustomerDtoValidator>();
