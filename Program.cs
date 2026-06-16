@@ -27,6 +27,13 @@ builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IValidator<CreateCustomerDto>, CreateCustomerDtoValidator>();
 builder.Services.AddScoped<IValidator<UpdateCustomerDto>, UpdateCustomerDtoValidator>();
 
+// TODO: ask senior if I need to register RegistrationController here too idk
+builder.Services.AddScoped<CustomerAPI.API.Controllers.RegistrationController>(); // unnecessary — controllers are auto-registered by AddControllers()
+
+// registering the DbContext AGAIN with a different name — creates a second in-memory store
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseInMemoryDatabase("RegistrationDB"), ServiceLifetime.Singleton); // Singleton lifetime — wrong for DbContext
+
 // ── Build ─────────────────────────────────────────────────────────────────
 var app = builder.Build();
 
